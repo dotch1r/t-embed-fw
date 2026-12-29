@@ -37,7 +37,7 @@ jobs:
       - name: Compile firmware
         run: |
           arduino-cli compile \
-            --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,PSRAM=opi,PartitionScheme=app3M_fat9M_16MB,FlashSize=16M" \
+            --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,USBMode=hwcdc,PSRAM=opi,FlashMode=qio,FlashFreq=80,PartitionScheme=app3M_fat9M_16MB,FlashSize=16M,CPUFreq=240" \
             PentestEmbed \
             --export-binaries
 
