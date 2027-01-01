@@ -3,6 +3,11 @@ name: Build GlassOS firmware
 on:
   push:
   workflow_dispatch:
+    inputs:
+      backtrace:
+        description: 'Space-separated PC addresses from a crash backtrace to decode (optional)'
+        required: false
+        default: ''
 
 jobs:
   build:
@@ -42,4 +47,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: GlassOS-firmware-bin
-          path: PentestEmbed/build/**/*.bin 
+          path: PentestEmbed/build/**/*.bin
+
+      - name: Decode crash backtrace (if provided)
+        if: ${{ github.event.inputs.backtrace != '' }}
+        run: |
+          ELF=$(find PentestEmbed/build -name '*.elf' | head -n1)
+          echo "Using ELF: $ELF"
+          ADDR2LINE=$(find "$HOME/.arduino15/packages/esp32/tools" -name '*xtensa-esp32s3-elf-addr2line*' | head -n1)
+          echo "Using addr2line: $ADDR2LINE"
+          echo "== Crashing PC + backtrace frames =="
+          for a in ${{ github.event.inputs.backtrace }}; do
+            echo "--- $a ---"
+            "$ADDR2LINE" -pfiaC -e "$ELF" "$a" || true
+          done 
