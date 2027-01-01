@@ -60,4 +60,10 @@ jobs:
           for a in ${{ github.event.inputs.backtrace }}; do
             echo "--- $a ---"
             "$ADDR2LINE" -pfiaC -e "$ELF" "$a" || true
-          done 
+          done
+          echo "== TFT_eSPI.cpp around begin_tft_write() =="
+          sed -n '1,120p' "$HOME/Arduino/libraries/TFT_eSPI/TFT_eSPI.cpp"
+          echo "== Our Setup_GlassOS.h as installed =="
+          cat "$HOME/Arduino/libraries/TFT_eSPI/User_Setups/Setup_GlassOS.h"
+          echo "== User_Setup_Select.h as installed =="
+          cat "$HOME/Arduino/libraries/TFT_eSPI/User_Setup_Select.h" 
